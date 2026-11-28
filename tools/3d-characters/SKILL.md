@@ -17,6 +17,9 @@ Scripts: `<skill>/bpy/*.py`, viewer: `<skill>/preview/viewer.html`. Work dir per
 | web/desktop | ≤30k | ≤100 | 2048² max | ≤8 MB | ≤2 s | 60 |
 4 weights/vertex, 1 skinned mesh, Y-up, feet at origin, 1 unit = 1 m. Filament (Android): PNG/JPEG + `quantize` only (no webp/meshopt). Web: meshopt + webp ok.
 
+## Setup (once per PC, ask first)
+Blender portable zip (download.blender.org, ~400 MB) → `"$B" -b --command extension install-file -r user_default -e mpfb.zip` (extensions.blender.org, ~46 MB, check sha256 in URL) → CC0 pack `makehuman_system_assets_cc0.zip` (~281 MB) from files.makehumancommunity.org with a full Chrome UA (curl UA → 466; files2 mirror crawls at 25 KB/s) → `bpy/mpfb_pack.py -- <zip>`.
+
 ## Path A: parametric human (MPFB)
 1. `"$B" -b --python bpy/mpfb_human.py -- --out raw.glb --macro gender=0.3,age=0.4,muscle=0.5,weight=0.45 --rig game_engine [--mhm x.mhm] [--clothes a.mhclo,b.mhclo] [--hair x.mhclo] [--skin x.mhmat]`
    First run on a new MPFB version: add `--dump-api`, fix renamed calls in the script.
