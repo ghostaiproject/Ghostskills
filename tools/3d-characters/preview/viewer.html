@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- viewer.html?src=model.glb&orbit=45&anim=idle  -> title "PERF load=..ms fps=.. tris?" after 3 s -->
+<meta charset="utf-8">
+<title>loading</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #1b1d22; color: #ccc; font: 12px system-ui; }
+  model-viewer { width: 100%; height: 100%; --poster-color: transparent; }
+  #hud { position: fixed; left: 8px; top: 8px; }
+</style>
+<div id="hud"></div>
+<model-viewer id="mv" camera-controls shadow-intensity="1" exposure="1" environment-image="neutral"></model-viewer>
+<script>
+  const q = new URLSearchParams(location.search), mv = document.getElementById('mv'), hud = document.getElementById('hud');
+  const t0 = performance.now();
+  mv.cameraOrbit = `${q.get('orbit') || 0}deg 80deg auto`;
+  if (q.get('anim')) { mv.animationName = q.get('anim'); mv.autoplay = true; } else mv.autoplay = true;
+  mv.src = q.get('src') || 'out.glb';
+  mv.addEventListener('error', e => { document.title = 'ERROR ' + (e.detail?.type || 'load'); });
+  mv.addEventListener('load', () => {
+    const load = Math.round(performance.now() - t0);
+    let frames = 0; const start = performance.now();
+    const tick = now => {
+      frames++;
+      if (now - start < 3000) return requestAnimationFrame(tick);
+      const fps = Math.round(frames * 1000 / (now - start));
+      document.title = hud.textContent = `PERF load=${load}ms fps=${fps} anims=${mv.availableAnimations.join('|') || '-'}`;
+    };
+    requestAnimationFrame(tick);
+  });
+</script>
