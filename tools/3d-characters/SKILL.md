@@ -45,5 +45,6 @@ Blender portable zip (download.blender.org, ~400 MB) → `"$B" -b --command exte
 - [ ] Clean: one mesh, no loose parts, normals out, feet at 0, facing +Y→glTF -Z front
 - [ ] Within budget (stats line pasted in report)
 - [ ] Rig deforms (shoulders, knees) in an anim frame; no T-pose in final idle
+- [ ] rig aligned with mesh (bone vs vertex-group centroid ≤6 cm)
 - [ ] Preview PERF line + 1 contact sheet; on-device fps/jank for apps
 - [ ] Licence noted (MPFB assets CC0; AI services: check free-tier terms, credit if needed) in `design/3d/<name>/SOURCE.md`

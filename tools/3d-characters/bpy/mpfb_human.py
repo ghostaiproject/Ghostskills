@@ -28,25 +28,53 @@ if a.dump_api:
     sys.exit(0)
 
 bpy.ops.wm.read_homefile(use_empty=True)
+HumanObjectProperties = importlib.import_module(f"{mod}.entities.objectproperties").HumanObjectProperties
 if a.mhm:
-    body = HumanService.deserialize_from_mhm(a.mhm, mask_helpers=True, detailed_helpers=False,
-                                             extra_vertex_groups=True, feet_on_ground=True, scale=0.1)
+    # deserialize_from_mhm(filename, settings_dict); rig is added below, so none here
+    st = HumanService.get_default_deserialization_settings()
+    st.update(mask_helpers=True, detailed_helpers=False, extra_vertex_groups=True, feet_on_ground=True,
+              scale=0.1, subdiv_levels=0, override_rig="NONE", clothes_deep_search=False,
+              bodypart_deep_search=False)
+    body = HumanService.deserialize_from_mhm(a.mhm, st)
 else:
     body = HumanService.create_human(mask_helpers=True, detailed_helpers=False, extra_vertex_groups=True,
                                      feet_on_ground=True, scale=0.1)
-    if a.macro:
-        macro = TargetService.get_macro_info_dict_from_basemesh(body)
-        for kv in a.macro.split(","):
-            k, v = kv.split("=")
-            macro[k.strip()] = float(v)
-        TargetService.reapply_macro_details(body, macro)
+    # reapply_macro_details() reads the human's own properties and ignores any dict passed in
+    for kv in filter(None, a.macro.split(",")):
+        k, v = kv.split("=")
+        HumanObjectProperties.set_value(k.strip(), float(v), entity_reference=body)
+    TargetService.reapply_macro_details(body)
 
 if a.skin:
     HumanService.set_character_skin(a.skin, body, skin_type="GAMEENGINE")
 for clo in [c for c in a.clothes.split(",") + [a.hair] if c]:
     HumanService.add_mhclo_asset(clo, body, asset_type="Clothes", subdiv_levels=0, material_type="MAKESKIN")
 if a.rig:
-    HumanService.add_builtin_rig(body, a.rig, import_weights=True)
+    rig = HumanService.add_builtin_rig(body, a.rig, import_weights=True)
+    rig = rig if getattr(rig, "type", "") == "ARMATURE" else next(
+        (o for o in bpy.data.objects if o.type == "ARMATURE"), None)
+    if rig:
+        # The rig rest is built before feet_on_ground and can sit ~0.8 m off the mesh:
+        # shift the bones by the mean (bone centre - vertex-group centroid) over key bones.
+        from mathutils import Vector
+        def centroid(g):
+            gi = body.vertex_groups[g].index
+            pts = [v.co for v in body.data.vertices for e in v.groups if e.group == gi and e.weight > 0.6]
+            return sum(pts, Vector()) / len(pts) if pts else None
+        offs = []
+        for g in ("hand_l", "hand_r", "foot_l", "foot_r", "head", "calf_l", "calf_r"):
+            b, c = rig.data.bones.get(g), body.vertex_groups.get(g) and centroid(g)
+            if b and c is not None:
+                offs.append(c - (b.head_local + b.tail_local) / 2)
+        if offs:
+            off = sum(offs, Vector()) / len(offs)
+            print("RIG_ALIGN", tuple(round(c, 3) for c in off))
+            bpy.context.view_layer.objects.active = rig
+            bpy.ops.object.mode_set(mode="EDIT")
+            for eb in rig.data.edit_bones:
+                eb.head += off
+                eb.tail += off
+            bpy.ops.object.mode_set(mode="OBJECT")
 
 bpy.ops.export_scene.gltf(filepath=a.out, export_format="GLB", export_apply=True, export_skins=True,
                           export_image_format="JPEG", export_jpeg_quality=85, export_yup=True)
