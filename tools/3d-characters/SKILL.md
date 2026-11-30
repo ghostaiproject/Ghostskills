@@ -8,12 +8,13 @@ description: Make realistic rigged 3D characters (.glb) on a low-end PC: Blender
 Local = light (bpy scripts, Eevee, no Cycles, no Blender UI work). Cloud = heavy (image-to-3D). No Blender MCP.
 Scripts: `<skill>/bpy/*.py`, viewer: `<skill>/preview/viewer.html`. Work dir per character: `<project>/design/3d/<name>/`.
 `B` = Blender 4.5 LTS exe (`C:\Users\<me>\Apps\blender-4.5\blender.exe`). Always `"$B" -b --python <script> -- <args>` (never `--factory-startup`: it disables MPFB).
+Modeling, sculpt, retopo, UV, material and lighting quality: load `blender-skills` (router to the Blender pack) and meet its quality bar.
 
 ## Budget (fail the check if over)
 | | tris | bones | textures | .glb | load | fps |
 |-|-|-|-|-|-|-|
 | phone, crowd (≤8 on screen) | ≤8k each | ≤65 | 1 mat, 512² | ≤1 MB | ≤300 ms | 60 target, ≥30 floor |
-| phone, hero (1-2) | 10-30k | ≤65 | 1 mat, 1024² base+normal(+ORM) | ≤4 MB | ≤1 s | jank <25 % |
+| phone, hero (1-2) | 15-30k (aim 20k) | ≤65 | 1 mat, 1024² base+normal(+ORM), normal baked from high-poly | ≤4 MB | ≤1 s | jank <25 % |
 | web/desktop | ≤30k | ≤100 | 2048² max | ≤8 MB | ≤2 s | 60 |
 4 weights/vertex, 1 skinned mesh, Y-up, feet at origin, 1 unit = 1 m. Filament (Android): PNG/JPEG + `quantize` only (no webp/meshopt). Web: meshopt + webp ok.
 
@@ -45,5 +46,6 @@ Blender portable zip (download.blender.org, ~400 MB) → `"$B" -b --command exte
 - [ ] Clean: one mesh, no loose parts, normals out, feet at 0, facing +Y→glTF -Z front
 - [ ] Within budget (stats line pasted in report)
 - [ ] Rig deforms (shoulders, knees) in an anim frame; no T-pose in final idle
+- [ ] rig aligned with mesh (bone vs vertex-group centroid ≤6 cm)
 - [ ] Preview PERF line + 1 contact sheet; on-device fps/jank for apps
 - [ ] Licence noted (MPFB assets CC0; AI services: check free-tier terms, credit if needed) in `design/3d/<name>/SOURCE.md`
