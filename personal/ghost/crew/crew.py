@@ -363,6 +363,13 @@ def is_error(reply):  # the site's own error bubble, shown where the answer shou
     return len(reply.strip()) < 300 and bool(ERROR_RX.search(reply))
 
 
+DRAWING_RX = re.compile(r'(creating|generating) (your )?image|cr[ée]ation de (votre )?l?.?image|g[ée]n[ée]ration de', re.I)
+
+
+def is_drawing(reply):  # Gemini's "creating your image" placeholder: still working, keep waiting
+    return len(reply.strip()) < 200 and bool(DRAWING_RX.search(reply))
+
+
 BOT_RX = re.compile(r'(verify you are human|just a moment|unusual activity|vérifiez que vous êtes|captcha)', re.I)
 
 
@@ -669,7 +676,8 @@ def wait_reply(page, before, slow, want_image):
             return page.evaluate(IMG_JS, G_RESP)
         if is_limit(info['text']):
             raise Skip('free-tier limit: ' + cap(info['text'], 90).replace('\n', ' '))
-        stable = stable + 1 if info['text'] == last and info['text'] and not info['busy'] else 0
+        drawing = want_image and is_drawing(info['text'])
+        stable = stable + 1 if info['text'] == last and info['text'] and not info['busy'] and not drawing else 0
         last = info['text']
         if stable >= (15 if want_image else 2):
             if is_error(info['text']):
