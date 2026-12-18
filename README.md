@@ -40,6 +40,9 @@ Shortcuts: `/load 1`, `/load grocrun`. Every card owns its number for good (#1 g
 | 3 | [window](projects/window) | window-card (+ tools/alexa-console-edit) | Echo open-the-windows alert (Ouvrelesfnetre) |
 | 4 | [ghosttv](projects/ghosttv) | ghosttv-card (+ personal/ghost/firetv) | Fire Stick + Samsung TV control (GhostTv) |
 | 5 | [cleancat](projects/cleancat) | cleancat-card | CleanCat cleaning calendar Android app (Cleaningcalendar) |
+| 6 | [cargame](projects/cargame) | cargame-card | Customizable garage car game (Cargame) |
+| 7 | [theta](projects/theta) | theta-card | Theta offline phone AI app |
+| 8 | [mdreader](projects/mdreader) | mdreader-card | MD Reader Android .md app |
 
 A `<ctx>-card` holds a project's number, repo, branch, state file, extras and how it ships, so the shared commands work on it. It joins the menu by itself; nobody types it. New project → copy [projects/_template](projects/_template).
 
